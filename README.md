@@ -4,7 +4,9 @@ Place a virtual lab on a real tabletop, pick up two beakers, and tilt them to po
 
 ## Demo · Meta Quest 3
 
-Watch the 37-second headset demo to see how grabbing and tilting the beakers controls the pour. The last example shows iron displacing copper from copper(II) sulfate.
+https://github.com/user-attachments/assets/64875f3a-ee62-4f43-8f43-712453bd57b9
+
+In this 37-second demo, watch how tilting a beaker changes the pour. The final example shows iron displacing copper from copper(II) sulfate.
 
 **Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)**
 
