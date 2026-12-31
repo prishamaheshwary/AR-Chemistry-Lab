@@ -1,0 +1,22 @@
+NEW WINDOWS PC SETUP
+
+This is the complete project, including the hand tracking and animation update.
+
+1. Install Node.js LTS from https://nodejs.org/en/download then reopen your terminal.
+2. Extract All from this ZIP to C:\lab. The project will be C:\lab\ar-chem-lab.
+3. Open that folder in File Explorer. It must contain package.json. Type powershell in the address bar and press Enter.
+4. Run: npm.cmd ci
+5. Run: npm.cmd run quest
+   Leave this window open.
+6. For custom chemistry, copy .env.example to .env.local and replace your_key_here with your own Gemini API key, then restart the server. Presets and the generic explosion visual demo work without a key. Do not share your .env.local file.
+7. Install Android SDK Platform-Tools for Windows from https://developer.android.com/tools/releases/platform-tools . Extract it to C:\quest-tools so adb.exe is inside C:\quest-tools\platform-tools.
+8. Connect the Quest using a USB data cable. Developer mode must be enabled on the headset. Put the headset on and allow USB debugging if prompted.
+9. Open C:\quest-tools\platform-tools in File Explorer, type powershell in the address bar, and press Enter. Run:
+   .\adb.exe devices
+   The headset must be listed as device. If unauthorized, approve USB debugging in the headset and try again. If no device appears, check developer mode, the cable, and the Windows Quest ADB driver.
+10. Run: .\adb.exe reverse tcp:5173 tcp:5173
+11. In the headset's own Meta Quest Browser, open http://localhost:5173 and select Enter lab. Exit Quest Link if it only offers desktop windows. Keep USB connected and the PC server running. Re-run adb reverse after reconnecting.
+12. Select Place lab here before grabbing. Put controllers down for hand tracking; point at or reach for the beaker. When you see the green ring, hold a pinch, controller side grip or trigger. Blue indicates a successful grab.
+13. Select Play animation to view the reaction without pouring. Type explosion under custom reactions for a fictional animation demo.
+
+The Quest server serves a fixed build. Stop and run npm.cmd run quest again after editing the code. See QUEST_SETUP.md for hardware checks.
