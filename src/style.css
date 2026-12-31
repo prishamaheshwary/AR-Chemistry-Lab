@@ -1,0 +1,93 @@
+:root {
+  font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+  background: #0a101d;
+  color: #f2f6ff;
+  --line: #28354a;
+  --mint: #6ce8cf;
+  --muted: #a0afc6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+body,h1,h2,p { margin: 0 }
+button,input { font: inherit; color: inherit }
+svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none }
+button,h1,label,.actions,.tools,header,.status,.entry { display: flex; align-items: center; gap: 10px }
+button {
+  justify-content: center; background: #182338; border: 1px solid #314058; border-radius: 11px;
+  padding: 11px 16px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+}
+button:disabled { cursor: default; opacity: .65 }
+button:enabled:hover { background: #22324b; border-color: #6785a7 }
+button:enabled:active { transform: translateY(1px) }
+button:focus-visible,.entry:focus-within { outline: 2px solid var(--mint); outline-offset: 3px }
+header { padding: 0 clamp(18px,3vw,52px); height: 78px; border-bottom: 1px solid var(--line); background: #0e1626 }
+header button,.move { font-size: 14px; padding: 9px 14px }
+h1 { margin-right: auto; font-size: 21px; letter-spacing: -.6px; gap: 13px }
+h1 svg { background: var(--mint); color: #09282e; width: 38px; height: 38px; border-radius: 12px; padding: 7px }
+.quest:enabled,.camera[aria-pressed=true] { color: var(--mint); border-color: #35736f }
+.quest:disabled { background: transparent; border: 0; opacity: 1; color: var(--muted) }
+main { display: grid; grid-template-columns: minmax(0,1fr) clamp(340px,30vw,430px); min-height: calc(100dvh - 78px) }
+.bench { position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: radial-gradient(ellipse at 50% 43%, #203856, #101d32 49%, #0a1120 80%) }
+.bench:before { content: ""; position: absolute; inset: 0; background: radial-gradient(#91bdf333 1px, transparent 1px) center/26px 26px; mask-image: linear-gradient(#0008, #000, transparent 95%) }
+.stage { flex: 1; position: relative; min-height: 380px; overflow: hidden }
+canvas,video { position: absolute; inset: 0; width: 100% !important; height: 100% !important }
+video { object-fit: cover; transform: scaleX(-1); opacity: .68 }
+.placing canvas { cursor: crosshair }
+.tools { position: absolute; top: 24px; left: 4%; right: 4%; justify-content: space-between; pointer-events: none }
+.tools button { pointer-events: auto; background: #101b2ddd }
+.status { font-weight: 600; font-size: 14px; color: #d9e6fa; text-shadow: 0 1px 5px #07111e }
+.status:before { content: ""; background: var(--mint); border-radius: 50%; width: 8px; height: 8px; box-shadow: 0 0 0 5px #60ebc916 }
+.readout { margin: 0 4% 4%; padding: 22px 26px; position: relative; background: #111d30e6; border: 1px solid #2a3d56; border-radius: 18px; overflow-wrap: anywhere }
+.eyebrow { text-transform: uppercase; color: var(--mint); font-size: 12px; letter-spacing: 1.6px; font-weight: 700 }
+.equation { font-weight: 600; margin: 8px 0; font-size: clamp(17px,1.55vw,26px); letter-spacing: .1px }
+.explanation { color: #b0c0d8 }
+aside { display: flex; flex-direction: column; padding: clamp(22px,2.3vw,38px); background: #101929; border-left: 1px solid var(--line); gap: 22px }
+h2 { font-size: 25px; letter-spacing: -.7px }
+.presets { display: grid; gap: 11px }
+.presets button { text-align: left; justify-content: start; gap: 13px; padding: 16px 14px; min-height: 86px; border-radius: 14px; background: #152136; border-color: #2c3a51 }
+small,.help { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px }
+.symbol,.check { flex: none; display: grid; place-items: center; border-radius: 11px; width: 39px; height: 39px; color: #7bbaff; background: #213d60 }
+.symbol svg { width: 23px; height: 23px }
+[data-preset="1"] .symbol { color: #ceb2ff; background: #392c55 }
+[data-preset="2"] .symbol { color: #deebfc; background: #314157 }
+.check { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; background: transparent; border: 1px solid #50627e }
+.check svg { display: none }
+.presets [aria-pressed=true] { border-color: #62d8c4; background: #153038 }
+[aria-pressed=true] .check { background: var(--mint); border: none }
+[aria-pressed=true] .check svg { display: block; width: 13px; color: #09282e; stroke-width: 3 }
+form { border-top: 1px solid var(--line); padding-top: 22px; margin-bottom: auto }
+label { font-weight: 600 }
+label svg { color: var(--mint) }
+.entry { background: #0a1323; border: 1px solid #34425b; padding: 6px; border-radius: 12px; margin: 12px 0 9px }
+input { min-width: 0; flex: 1; background: none; border: none; outline: none; padding-left: 8px }
+input::placeholder { color: #8798b0 }
+.entry button { padding: 8px; border-radius: 8px }
+.actions button { height: 51px }
+.play { flex: 1; color: #09232c; background: var(--mint); border: none; font-size: 16px }
+.play svg { fill: currentColor }
+.play:enabled:hover { background: #98f6df }
+.help { text-align: center; margin: -9px 0 0 }
+.notice { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #422633; color: #ffe1d3; padding: 15px 22px; border-radius: 14px; border: 1px solid #965b5b; width: min(92%,520px) }
+@media(max-height:800px) {
+  header { height: 64px }
+  main { min-height: calc(100dvh - 64px) }
+  aside { gap: 15px; padding: 20px }
+  .presets button { min-height: 68px; padding: 10px }
+  form { padding-top: 16px }
+  .readout { padding: 16px 20px; margin-bottom: 20px }
+}
+@media(max-width:800px) {
+  main { display: block }
+  header { height: 64px; gap: 7px; padding: 0 12px }
+  h1 { font-size: 16px; gap: 7px }
+  h1 svg { width: 32px; height: 32px }
+  header button { padding: 8px; font-size: 12px }
+  .camera span,.quest:disabled { display: none }
+  .tools { top: 14px }
+  .stage { min-height: clamp(310px,65vw,460px) }
+  .readout { padding: 15px }
+  aside { border: none; padding: 18px; gap: 14px }
+  .presets button { padding: 10px; min-height: 65px }
+  .explanation { font-size: 14px }
+}
