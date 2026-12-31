@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Quest rendering check</title>
+<style>body{margin:0;background:#17252d;color:white;font:14px system-ui}#controls{position:absolute;top:12px;left:12px;padding:14px;background:#10251f;border-radius:12px}button{padding:10px;margin:6px}canvas{display:block}</style>
+<div id="controls"><strong>Quest rendering check — simulated poses, no headset</strong><br><button id="pour">Run both pours</button><button id="reset">Reset</button><button id="custom">Custom keyboard</button><button id="explosion">Explosion preview</button><span id="result">Ready</span></div>
+<script type="module">
+import * as THREE from 'three';
+import { createBeaker } from '../src/scene/createBeaker.js';
+import { QuestLab } from '../src/xr/QuestLab.js';
+import { visualDemo } from '../src/ai/visualDemo.js';
+import { pouringLip } from '../src/xr/pouring.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#17252d');
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.01, 20);
+camera.position.set(0.6, 1.65, 0.85); camera.lookAt(0, 1.25, -0.65);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x29423b, 3));
+const lab = new THREE.Group(); scene.add(lab); lab.labRoot = new THREE.Group(); lab.add(lab.labRoot);
+[lab.leftBeaker, lab.rightBeaker, lab.centerBeaker] = [createBeaker(), createBeaker(), createBeaker({scale:1.12})];
+const beakers = [lab.leftBeaker, lab.rightBeaker, lab.centerBeaker];
+beakers.forEach((b,i) => { b.position.set([-0.74,0.74,0][i],0,0); b.userData.beaker.homePosition.copy(b.position); lab.labRoot.add(b); });
+const tray = new THREE.Mesh(new THREE.BoxGeometry(2.25,0.04,0.84),new THREE.MeshStandardMaterial({color:'#2d5748'}));
+tray.position.y=-0.03;lab.labRoot.add(tray);
+lab.resetReaction = () => beakers.forEach((b) => b.position.copy(b.userData.beaker.homePosition));
+lab.callbacks = {onReactionComplete:()=>{document.querySelector('#result').textContent='PASS: ingredients mixed and reaction triggered';}};
+const quest = new QuestLab(lab,()=>({set localClippingEnabled(v){renderer.localClippingEnabled=v;},xr:{getReferenceSpace:()=>({})}}),camera);
+const session = new EventTarget(); session.visibilityState='visible';session.inputSources=[];session.requestReferenceSpace=async()=>({});
+const frame={session,getViewerPose:()=>({transform:{position:{x:0,y:1.6,z:0},orientation:{x:0,y:0,z:0,w:1}}})};
+await quest.enter(session); quest.update(0,frame);quest.confirmPlacement();
+// Aim the lowest rim point above the receiver opening and exercise the real
+// per-frame pouring path, including its stream geometry and clipping shaders.
+let phase=-1;
+function aim(index) {
+ const b=beakers[index]; b.rotation.z=Math.PI/2; b.updateWorldMatrix(true,true);
+ const desired=lab.centerBeaker.localToWorld(new THREE.Vector3(0,0.62,0));desired.y+=0.12;
+ const delta=desired.sub(pouringLip(b));
+ b.position.add(delta.divideScalar(lab.labRoot.scale.x));
+ quest.interaction.held.clear();quest.interaction.held.set(b,{});
+}
+document.querySelector('#explosion').onclick=()=>{phase=-1;quest.interaction.held.clear();quest.load(visualDemo('explosion'));quest.action('preview');};
+document.querySelector('#custom').onclick=()=>quest.action('custom');
+const pointerRay = new THREE.Raycaster();
+renderer.domElement.addEventListener('pointerdown', (event) => {
+ pointerRay.setFromCamera(new THREE.Vector2(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2), camera);
+ quest.panel.select(pointerRay);
+});
+document.querySelector('#pour').onclick=()=>{quest.load(quest.reaction);phase=0;aim(0);document.querySelector('#result').textContent='Pouring the first ingredient…';};
+document.querySelector('#reset').onclick=()=>{quest.interaction.held.clear();quest.load(quest.reaction);phase=-1;document.querySelector('#result').textContent='Ready';};
+renderer.setAnimationLoop((time)=>{
+ quest.update(time,frame);
+ if(phase>=0 && beakers[phase].userData.beaker.volume<0.001){
+  const old=beakers[phase];old.position.copy(old.userData.beaker.homePosition);old.quaternion.identity();
+  if(phase===0){phase=1;aim(1);document.querySelector('#result').textContent='Pouring the second ingredient…';}
+  else{phase=-1;quest.interaction.held.clear();}
+ }
+ renderer.render(scene,camera);
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</html>
